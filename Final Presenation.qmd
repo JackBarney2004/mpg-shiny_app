@@ -1,0 +1,116 @@
+---
+format:
+    html:
+        embed-resources: true
+        include-in-header: 
+          text: |
+            <style>
+              body { background-color: #F9F3EF; }
+
+              h1 {
+                background-color: #1B3C53;
+                color: white;
+                padding: 8px;
+                border-radius: 8px;
+              }
+
+              .medium_text { font-size: 25px; }
+              
+              pre.sourceCode {
+                background-color: #d2c1b645;
+                color: #f8f8f2;
+                padding: 8px;
+                border-radius: 8px;
+                overflow-x: auto;
+              }
+
+              div.output pre {
+                background-color: #F9F3EF;
+                color: #333333;
+                padding: 8px;
+                border-radius: 8px;
+                overflow-x: auto;
+              }
+
+              code {
+                background-color: #F9F3EF;
+                padding: 2px 4px;
+              }
+            </style>
+fig-width: 8
+---
+
+# Fuel Economy Explorer - Final Project
+
+## Libraries
+```{r}
+library(tidyverse)
+```
+
+## Import
+```{r}
+# Import Data
+mpg_vehicles <- read_csv("vehicles.csv")
+```
+
+## Summarize Imported Data
+```{r}
+#| code-fold: TRUE
+summary(mpg_vehicles)
+```
+
+## Clean Data and Resummarise
+```{r}
+#| code-fold: TRUE
+mpg_clean <- mpg_vehicles %>% 
+  select(barrels08, city08, co2TailpipeGpm, comb08,
+         cylinders, engId, fuelCost08, fuelType, highway08,
+         id, make, model, trany, VClass, year, youSaveSpend
+         ) %>% 
+  rename("barrels" = barrels08,
+         "city_mpg" = city08,
+         "co2_emissions" = co2TailpipeGpm,
+         "combo_mpg" = comb08,
+         "fuel_cost" = fuelCost08,
+         "fuel_type" = fuelType,
+         "highway_mpg" = highway08,
+         "vehicle_class" = VClass,
+         "save_spend" = youSaveSpend) %>% 
+  mutate(across(c(cylinders, engId, id), as.factor)) %>% 
+  filter(fuel_type %in% c("Regular", "Diesel", "Premium", "CNG",
+                         "Gasoline or natural gas",
+                         "Gasoline or E85", "Gasoline or propane",
+                         "Premium or E85", "Midgrade"
+                         ),
+         barrels >= 3) %>% 
+  drop_na(cylinders)
+summary(mpg_clean)
+```
+
+## Investagate
+https://jack-barney.shinyapps.io/Fuel_Economy_Explorer/
+
+## ANOVA
+```{r}
+#| code-fold: TRUE
+# Anova on fuel type
+anova_fuel <- aov(city_mpg ~ fuel_type, data = mpg_clean)
+summary(anova_fuel)
+
+plot(anova_fuel, which = 2)
+plot(anova_fuel, which = 1)
+
+# Anova on cylinders
+mpg_clean$cylinders <- as.factor(mpg_clean$cylinders)
+
+anova_cyl <- aov(city_mpg ~ cylinders, data = mpg_clean)
+summary(anova_cyl)
+
+plot(anova_cyl, which = 2)
+plot(anova_cyl, which = 1)
+
+
+```
+
+
+
